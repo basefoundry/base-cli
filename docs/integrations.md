@@ -132,7 +132,7 @@ output, installs a remote service, enables telemetry by default, or grants an
 extension permission. See the [security threat model](security-threat-model.md)
 for the limits of consumer-supplied exporters.
 
-The [automation/observability reference application](../examples/automation_observability_app/)
+The [automation/observability reference application](https://github.com/basefoundry/base-cli/tree/main/examples/automation_observability_app)
 shows both integrations using public APIs. Integration tests exercise absent or
 broken dependencies, successful and failed lifecycle spans, safe attributes,
 process-control exceptions, and unchanged redirected machine output. The
