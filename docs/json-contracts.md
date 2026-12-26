@@ -123,6 +123,9 @@ CI validates them against the packaged schemas with both a Python validator and
 a dependency-free Node.js reader; consumers can use the same fixtures as
 cross-language conformance tests.
 
+For choosing between the frozen string/boolean command protocol and richer
+NDJSON records, see [command protocol and NDJSON](command-protocol.md).
+
 ## Inspection envelopes
 
 Read-only inspection commands can use the stable inspection helpers when their
