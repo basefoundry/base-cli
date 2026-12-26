@@ -42,3 +42,14 @@ def test_public_sdk_fixture_loads_real_reference_plugin() -> None:
         assert discovery.list_plugins()[0].capabilities == ("metadata",)
         # This consumer deliberately owns a no-argument callback contract.
         assert discovery.load(base_cli.PLUGIN_ENTRY_POINT_GROUP, "sample")() == {"name": "sample", "status": "loaded"}
+
+
+def test_built_reference_metadata_preserves_sdk_markers() -> None:
+    from importlib.metadata import distribution
+
+    published = distribution("base-cli-reference-nested-click").entry_points
+    discovery = base_cli.ExtensionDiscovery(entry_points=published)
+    descriptor = discovery.list_plugins()[0]
+    assert descriptor.api_version == "1"
+    assert descriptor.capabilities == ("metadata",)
+    assert discovery.load(base_cli.PLUGIN_ENTRY_POINT_GROUP, "sample")() == {"name": "sample", "status": "loaded"}
