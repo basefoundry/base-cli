@@ -120,3 +120,64 @@ Set `BASE_CLI_LOG_UTC=1` to make the default text formatter use UTC
 timestamps. The namespaced variable takes precedence over the legacy setting.
 `LOG_UTC` remains recognized during the 0.5 compatibility window, but emits a
 `BaseCliDeprecationWarning` and is scheduled for removal no earlier than 0.7.
+
+## Versioned integration boundary and overhead evidence
+
+Rich and OpenTelemetry are the two maintained optional reference integrations.
+Their public entry points are part of the versioned `base-cli` API, under the
+[API compatibility policy](api-stability.md); the third-party dependency windows
+are declared separately in `pyproject.toml`. Consumers own Rich presentation and
+OpenTelemetry provider/exporter configuration. Neither extra changes machine
+output, installs a remote service, enables telemetry by default, or grants an
+extension permission. See the [security threat model](security-threat-model.md)
+for the limits of consumer-supplied exporters.
+
+The [automation/observability reference application](https://github.com/basefoundry/base-cli/tree/main/examples/automation_observability_app)
+shows both integrations using public APIs. Integration tests exercise absent or
+broken dependencies, successful and failed lifecycle spans, safe attributes,
+process-control exceptions, and unchanged redirected machine output. The
+maintained reference consumer additionally exercises a real telemetry SDK;
+SDK/exporter installation remains an application decision, not a core dependency.
+
+Measure local overhead with the declared optional extras installed:
+
+```bash
+python -m pip install -e '.[rich,telemetry]'
+python scripts/benchmark_integrations.py --iterations 31 --output integration-overhead.json
+```
+
+The report retains each sample, source revision/dirty state, Python/platform,
+package versions and median/p95/maximum. Each case uses fresh processes for a separate cold-import boundary, complete
+cold first use, then repeated framework invocations for warm cost. All cases
+render one identical record; Rich uses an interactive in-memory terminal, and
+telemetry uses the OpenTelemetry API's default no-op provider with no SDK,
+exporter or network. The core case runs with extras installed but disabled and
+rejects eager optional imports. Optional cases fail rather than reporting a
+silent fallback as measured integration work.
+
+Compare the `rich` and `telemetry` distributions with `core` on the same host;
+`cold_import_ms` measures the common framework import plus the selected
+`rich.console` or `opentelemetry.trace` module import. `cold_first_use_ms` also
+includes setup and the first invocation. Exporter/network costs and arbitrary
+application workloads are outside these measurements. This is evidence, not a
+new performance gate or a portable latency promise; the existing release
+benchmark thresholds and platform contracts remain authoritative.
+
+### Recorded reference measurement
+
+On 2026-12-26, clean source `9d0f3195` was measured on macOS ARM64 /
+CPython 3.13.16 with base-cli 0.5.1, Click 8.5.0, Rich 14.3.4 and
+OpenTelemetry API 1.45.1 from the checked-in lock. Each case used 31 fresh
+processes and 31 warm invocations per process.
+
+| Case | Import median / p95 (ms) | First use median / p95 (ms) | Warm median / p95 (ms) |
+| --- | --- | --- | --- |
+| core | 40.921 / 43.158 | 48.170 / 50.998 | 0.359 / 0.519 |
+| rich | 51.826 / 55.383 | 63.828 / 68.225 | 0.618 / 0.865 |
+| telemetry | 46.351 / 47.991 | 57.006 / 59.096 | 0.394 / 0.642 |
+
+These are observed local costs for the scenarios above, including the common
+framework harness in invocation measurements. They are not a v0.6.0 accepted
+candidate, an exporter/network benchmark or a cross-platform latency promise.
+The report preserves every sample and context; rerun the command on the actual
+deployment host to evaluate a consumer's latency requirements.
