@@ -314,10 +314,13 @@ def display_command(cli_name: str, argv: list[str]) -> str:
 
 
 def parse_positive_int(option: str, value: str) -> int:
-    """Parse a decimal option value and require it to be greater than zero."""
+    """Parse a positive decimal option with option-specific validation errors."""
     if not value.isdecimal():
         raise ValueError(f"Option '{option}' must be a positive integer.")
-    amount = int(value)
+    try:
+        amount = int(value)
+    except ValueError:
+        raise ValueError(f"Option '{option}' must be a positive integer.") from None
     if amount <= 0:
         raise ValueError(f"Option '{option}' must be greater than zero.")
     return amount
