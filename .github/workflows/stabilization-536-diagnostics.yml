@@ -52,7 +52,9 @@ jobs:
           retention-days: 30
 
   wsl:
-    if: github.event.created && github.run_attempt == 1
+    # The named correction completes only the previously unmeasured WSL leg.
+    if: >-
+      github.run_attempt == 1 && (github.event.created || github.event.head_commit.message == 'ci: complete WSL baseline diagnostic after CRLF guard correction (#536)')
     name: Baseline diagnostic (wsl)
     runs-on: windows-latest
     timeout-minutes: 15

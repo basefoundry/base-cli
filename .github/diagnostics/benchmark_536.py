@@ -23,6 +23,40 @@ def git(root: Path, *arguments: str) -> str:
     return subprocess.check_output(["git", "-C", str(root), *arguments], text=True).strip()
 
 
+def matches_baseline_blob(expected: bytes, actual: bytes) -> bool:
+    """Accept exact bytes or the one Windows checkout transport conversion."""
+    return actual == expected or actual == expected.replace(b"\n", b"\r\n")
+
+
+def verify_measured_files(root: Path) -> dict[str, Any]:
+    # Compare committed trees exactly; Linux Git otherwise treats a Windows
+    # worktree's CRLF checkout as edited LF source. Never ignore whitespace.
+    subprocess.run(["git", "-C", str(root), "diff", "--exit-code", BASELINE, "HEAD", "--", *MEASURED_PATHS], check=True)
+    if git(root, "ls-files", "--others", "--exclude-standard", "--", *MEASURED_PATHS):
+        raise RuntimeError("Untracked measured source is not a baseline checkout")
+    names = git(root, "ls-tree", "-r", "--name-only", BASELINE, "--", *MEASURED_PATHS).splitlines()
+    baseline_hashes = {}
+    worktree_hashes = {}
+    converted = []
+    for name in names:
+        path = root / name
+        if path.is_symlink():
+            raise RuntimeError(f"Measured source is unexpectedly symlinked: {name}")
+        expected = subprocess.check_output(["git", "-C", str(root), "show", f"{BASELINE}:{name}"])
+        actual = path.read_bytes()
+        if not matches_baseline_blob(expected, actual):
+            raise RuntimeError(f"Measured source differs from baseline blob: {name}")
+        if actual != expected:
+            converted.append(name)
+        baseline_hashes[name] = hashlib.sha256(expected).hexdigest()
+        worktree_hashes[name] = hashlib.sha256(actual).hexdigest()
+    return {
+        "measured_blob_sha256": baseline_hashes,
+        "measured_file_sha256": worktree_hashes,
+        "exact_lf_to_crlf_checkout_files": converted,
+    }
+
+
 def filesystem_context(path: Path) -> dict[str, Any]:
     result: dict[str, Any] = {}
     if hasattr(os, "statvfs"):
@@ -48,9 +82,7 @@ def main() -> int:
     parser.add_argument("--iterations", type=int, default=31)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    # Fail closed if this branch changes any measured baseline code/dependency.
-    subprocess.run(["git", "-C", str(root), "diff", "--exit-code", BASELINE, "--", *MEASURED_PATHS], check=True)
-    measured_files = git(root, "ls-tree", "-r", "--name-only", BASELINE, "--", *MEASURED_PATHS).splitlines()
+    measured_identity = verify_measured_files(root)
     destination = args.output_dir.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     context = {
@@ -58,9 +90,7 @@ def main() -> int:
         "diagnostic_revision": git(root, "rev-parse", "HEAD"),
         "measured_baseline_revision": BASELINE,
         "measured_source_unchanged": True,
-        "measured_file_sha256": {
-            name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in measured_files
-        },
+        **measured_identity,
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "iterations_per_scenario": args.iterations,
         "context": {
