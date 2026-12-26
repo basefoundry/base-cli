@@ -32,6 +32,9 @@ and versions are tracked in the repo-root `VERSION` file.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
 
+- Freeze the existing command-protocol format and document NDJSON as the
+  path for richer or streaming records (#396).
+
 ## [0.5.1] - 2026-10-10
 
 ### Changed

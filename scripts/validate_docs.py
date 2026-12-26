@@ -17,6 +17,7 @@ PUBLIC_DOCS = frozenset(
         "api-reference.md",
         "api-stability.md",
         "cache-ownership-and-layout.md",
+        "command-protocol.md",
         "compatibility-dashboard.md",
         "consumer-profiles.md",
         "consumer-quickstart.md",
