@@ -32,6 +32,12 @@ and versions are tracked in the repo-root `VERSION` file.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
 
+### Fixed
+
+- Verify complete draft release inventory, bytes and source through numeric
+  GitHub IDs before publication, then require immutable public readback;
+  leave incomplete drafts and identical published releases untouched (#537).
+
 ## [0.5.1] - 2026-10-10
 
 ### Changed
