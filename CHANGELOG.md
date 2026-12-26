@@ -32,6 +32,11 @@ and versions are tracked in the repo-root `VERSION` file.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
 
+### Fixed
+
+- Keep positive-integer conversion-limit errors specific to the supplied
+  option instead of exposing interpreter-wide limit advice (#521).
+
 ## [0.5.1] - 2026-10-10
 
 ### Changed
