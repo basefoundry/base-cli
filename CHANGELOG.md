@@ -32,6 +32,11 @@ and versions are tracked in the repo-root `VERSION` file.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
 
+### Fixed
+
+- Protect formula-leading CSV/TSV cells after removing ANSI presentation while
+  preserving raw tab/carriage-return protection and the explicit opt-out (#500).
+
 ## [0.5.1] - 2026-10-10
 
 ### Changed

@@ -276,12 +276,13 @@ def _delimited_value(value: Any, *, formula_guard: bool = True) -> str:
     Delimited output is commonly piped into another process. Keep the normal
     csv module's quoting behavior, but remove ANSI/control sequences so a
     producer cannot inject terminal presentation or unexpectedly split a
-    record across physical lines.
+    record across physical lines. Guard formula prefixes in both the raw and
+    sanitized cells so removed presentation cannot hide a formula.
     """
 
     raw_cell = _cell_value(value)
     cell = _table_cell(raw_cell)
-    if formula_guard and raw_cell[:1] in _FORMULA_TRIGGER_CHARS:
+    if formula_guard and (raw_cell[:1] in _FORMULA_TRIGGER_CHARS or cell[:1] in _FORMULA_TRIGGER_CHARS):
         return f"'{cell}"
     return cell
 

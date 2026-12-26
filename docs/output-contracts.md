@@ -17,11 +17,11 @@ Delimited output is intentionally automation-friendly:
   raises the encoding error;
 - the supplied `columns` sequence controls both column order and cell lookup;
 - no column header or footer is emitted;
-- values use the standard `csv` quoting rules, while ANSI escape sequences and
-  other control characters are replaced with spaces.
-- cells beginning with `=`, `+`, `-`, `@`, tab, or carriage return receive a
-  leading apostrophe by default so spreadsheet programs treat them as text
-  rather than formulas;
+- values use the standard `csv` quoting rules, while ANSI escape sequences are
+  removed and other control characters are replaced with spaces;
+- cells beginning with `=`, `+`, `-`, `@`, tab, or carriage return before or
+  after sanitization receive a leading apostrophe by default so spreadsheet
+  programs treat them as text rather than formulas;
   pass `formula_guard=False` only when a downstream consumer explicitly needs
   the original leading character.
 
