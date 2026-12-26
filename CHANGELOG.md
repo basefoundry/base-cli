@@ -32,6 +32,9 @@ and versions are tracked in the repo-root `VERSION` file.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
 
+- Refresh pinned validation, artifact, documentation and paired CodeQL actions
+  for the stabilization release (#527).
+
 ## [0.5.1] - 2026-10-10
 
 ### Changed
