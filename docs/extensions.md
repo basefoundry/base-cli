@@ -140,7 +140,7 @@ malformed entry-point targets can still be supplied deliberately to exercise
 discovery's failure handling. Tests must keep extension side effects in
 consumer-owned temporary resources: this is a metadata fixture, not a sandbox.
 
-The [nested Click reference package](../examples/nested_click_app/) publishes a
+The [nested Click reference package](https://github.com/basefoundry/base-cli/tree/main/examples/nested_click_app) publishes a
 real plugin entry point and tests discovery/loading with this public fixture.
 Its callback remains consumer-defined. SDK version and capability markers are
 read from the literal comma-delimited metadata so supported Python versions
