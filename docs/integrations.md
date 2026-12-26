@@ -120,3 +120,44 @@ Set `BASE_CLI_LOG_UTC=1` to make the default text formatter use UTC
 timestamps. The namespaced variable takes precedence over the legacy setting.
 `LOG_UTC` remains recognized during the 0.5 compatibility window, but emits a
 `BaseCliDeprecationWarning` and is scheduled for removal no earlier than 0.7.
+
+## Versioned integration boundary and overhead evidence
+
+Rich and OpenTelemetry are the two maintained optional reference integrations.
+Their public entry points are part of the versioned `base-cli` API, under the
+[API compatibility policy](api-stability.md); the third-party dependency windows
+are declared separately in `pyproject.toml`. Consumers own Rich presentation and
+OpenTelemetry provider/exporter configuration. Neither extra changes machine
+output, installs a remote service, enables telemetry by default, or grants an
+extension permission. See the [security threat model](security-threat-model.md)
+for the limits of consumer-supplied exporters.
+
+The [automation/observability reference application](../examples/automation_observability_app/)
+shows both integrations using public APIs. Integration tests exercise absent or
+broken dependencies, successful and failed lifecycle spans, safe attributes,
+process-control exceptions, and unchanged redirected machine output. The
+maintained reference consumer additionally exercises a real telemetry SDK;
+SDK/exporter installation remains an application decision, not a core dependency.
+
+Measure local overhead with the declared optional extras installed:
+
+```bash
+python -m pip install -e '.[rich,telemetry]'
+python scripts/benchmark_integrations.py --iterations 31 --output integration-overhead.json
+```
+
+The report retains each sample, source revision/dirty state, Python/platform,
+package versions and median/p95/maximum. Each case uses fresh processes for cold
+first use, then repeated complete framework invocations for warm cost. All cases
+render one identical record; Rich uses an interactive in-memory terminal, and
+telemetry uses the OpenTelemetry API's default no-op provider with no SDK,
+exporter or network. The core case runs with extras installed but disabled and
+rejects eager optional imports. Optional cases fail rather than reporting a
+silent fallback as measured integration work.
+
+Compare the `rich` and `telemetry` distributions with `core` on the same host;
+the cold boundary includes imports, setup and the first invocation, so it is not
+an isolated library-import microbenchmark. Exporter/network costs and arbitrary
+application workloads are outside these measurements. This is evidence, not a
+new performance gate or a portable latency promise; the existing release
+benchmark thresholds and platform contracts remain authoritative.

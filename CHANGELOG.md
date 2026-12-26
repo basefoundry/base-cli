@@ -7,11 +7,15 @@ and versions are tracked in the repo-root `VERSION` file.
 
 ## [Unreleased]
 
+
 ### Planned
 
 - Continue compatibility hardening and adoption work for the next release.
 
 ### Changed
+
+- Document the existing Rich/OpenTelemetry integration boundary and add a
+  reproducible opt-in overhead profile without changing performance budgets (#250).
 
 - Add a maintained, copyable five-minute starter template with explicit safe
   customization points and installed-consumer validation (#244).
