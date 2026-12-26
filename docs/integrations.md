@@ -162,3 +162,22 @@ includes setup and the first invocation. Exporter/network costs and arbitrary
 application workloads are outside these measurements. This is evidence, not a
 new performance gate or a portable latency promise; the existing release
 benchmark thresholds and platform contracts remain authoritative.
+
+### Recorded reference measurement
+
+On 2026-12-26, clean source `9d0f3195` was measured on macOS ARM64 /
+CPython 3.13.16 with base-cli 0.5.1, Click 8.5.0, Rich 14.3.4 and
+OpenTelemetry API 1.45.1 from the checked-in lock. Each case used 31 fresh
+processes and 31 warm invocations per process.
+
+| Case | Import median / p95 (ms) | First use median / p95 (ms) | Warm median / p95 (ms) |
+| --- | --- | --- | --- |
+| core | 40.921 / 43.158 | 48.170 / 50.998 | 0.359 / 0.519 |
+| rich | 51.826 / 55.383 | 63.828 / 68.225 | 0.618 / 0.865 |
+| telemetry | 46.351 / 47.991 | 57.006 / 59.096 | 0.394 / 0.642 |
+
+These are observed local costs for the scenarios above, including the common
+framework harness in invocation measurements. They are not a v0.6.0 accepted
+candidate, an exporter/network benchmark or a cross-platform latency promise.
+The report preserves every sample and context; rerun the command on the actual
+deployment host to evaluate a consumer's latency requirements.
