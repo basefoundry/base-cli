@@ -11,6 +11,11 @@ and versions are tracked in the repo-root `VERSION` file.
 
 - Continue compatibility hardening and adoption work for the next release.
 
+### Added
+
+- Add a public standard-library extension metadata testkit with installed
+  reference-plugin and compatibility-matrix coverage (#243).
+
 ### Changed
 
 - Add a maintained, copyable five-minute starter template with explicit safe
@@ -31,6 +36,11 @@ and versions are tracked in the repo-root `VERSION` file.
   metadata spelling and precompute the approved distribution set.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
+
+### Fixed
+
+- Preserve real entry-point SDK version and capability markers when Python
+  metadata tokenizers split hyphenated extra names (#243).
 
 ## [0.5.1] - 2026-10-10
 

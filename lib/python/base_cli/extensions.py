@@ -8,6 +8,7 @@ and choose when a selected entry point is loaded.
 from __future__ import annotations
 
 import importlib.metadata as metadata
+import re
 import zipfile
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -388,6 +389,28 @@ def _normalise_entry_points(values: Any) -> tuple[Any, ...]:
     return tuple(values)
 
 
+def _entry_point_extras(entry_point: Any) -> tuple[Any, ...]:
+    # Some supported importlib.metadata versions tokenize extras with \w+,
+    # splitting legal hyphenated SDK markers into separate words. Read the
+    # original comma-delimited metadata instead of trusting that lossy view.
+    value = getattr(entry_point, "value", "")
+    if isinstance(value, str) and ("[" in value or "]" in value):
+        target, opening, tail = value.partition("[")
+        if not opening or not target.strip() or "[" in tail or "]" in target or not tail.rstrip().endswith("]"):
+            raise ValueError("malformed extension entry-point extras")
+        contents = tail.rstrip()[:-1].strip()
+        if "]" in contents:
+            raise ValueError("malformed extension entry-point extras")
+        if not contents:
+            return ()
+        extras = tuple(part.strip() for part in contents.split(","))
+        if any(not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", extra) for extra in extras):
+            raise ValueError("malformed extension entry-point extra name")
+        return extras
+    # Preserve custom provider objects that expose extras separately.
+    return tuple(getattr(entry_point, "extras", ()) or ())
+
+
 def _descriptor_from_entry_point(entry_point: Any) -> ExtensionDescriptor:
     distribution = getattr(entry_point, "dist", None)
     distribution_name: str | None = None
@@ -399,7 +422,7 @@ def _descriptor_from_entry_point(entry_point: Any) -> ExtensionDescriptor:
             distribution_metadata = getattr(distribution, "metadata", None)
             if distribution_metadata is not None:
                 distribution_name = distribution_metadata.get("Name")
-    extras = getattr(entry_point, "extras", ()) or ()
+    extras = _entry_point_extras(entry_point)
     api_versions = tuple(
         extra.removeprefix("base-cli-api-v")
         for extra in extras
