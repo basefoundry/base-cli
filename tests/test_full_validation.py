@@ -29,7 +29,14 @@ class FullValidationResultTests(unittest.TestCase):
             encoding="utf-8",
         )
         self.result = self.root / "result.json"
-        self.environment = os.environ.copy()
+        # These subprocesses execute the copied driver and JSON writer, not the
+        # framework. Do not let parent pytest-cov settings collect from their
+        # temporary cwd without the repository's branch-coverage configuration.
+        self.environment = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("COV_CORE_") and name not in {"COVERAGE_PROCESS_START", "COVERAGE_PROCESS_CONFIG"}
+        }
         self.environment.update(PATH=str(self.bin), BASE_CLI_VALIDATION_RESULT=str(self.result))
         for command in ("bash", "mktemp", "rm", "sed"):
             executable = shutil.which(command)
