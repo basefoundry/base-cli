@@ -91,3 +91,70 @@ discovery rather than re-selecting an entry point by a potentially colliding
 name/value tuple. If that identity changes before loading, the load fails
 closed. An allowlist is a selection boundary, not a sandbox for installed
 Python code.
+
+## In-package SDK and public testkit
+
+SDK protocol v1 stays in `base_cli.extensions`; its marker is versioned
+independently from the containing package release, under the public
+[API compatibility policy](api-stability.md). A separately installed SDK or a
+pytest dependency is not required. Capabilities remain descriptive metadata,
+not permissions or process isolation.
+
+Use `base_cli.testing.extension_distribution()` to create temporary real
+`METADATA` and `entry_points.txt` records. Pass the yielded directory explicitly
+to discovery; the fixture changes neither `sys.path` nor global installed
+metadata and removes its files on exit. Entry-point targets must refer to
+importable fixture functions. The consumer chooses how to invoke each callable:
+this helper does not impose an application argument or load untrusted code by
+itself.
+
+This standard-library example tests a healthy extension, an incompatible SDK
+marker, and an import failure together:
+
+```python
+from importlib.metadata import EntryPoint
+
+import base_cli
+
+entries = [
+    EntryPoint(name="records", value="json:dumps [base-cli-api-v1]",
+               group=base_cli.PLUGIN_ENTRY_POINT_GROUP),
+    EntryPoint(name="future", value="json:dumps [base-cli-api-v999]",
+               group=base_cli.PLUGIN_ENTRY_POINT_GROUP),
+    EntryPoint(name="broken", value="missing_test_extension:install",
+               group=base_cli.PLUGIN_ENTRY_POINT_GROUP),
+]
+with base_cli.testing.extension_distribution(entries, name="example-extension") as directory:
+    discovery = base_cli.ExtensionDiscovery(paths=(directory,))
+    results = {item.descriptor.name: item for item in discovery.load_all(base_cli.PLUGIN_ENTRY_POINT_GROUP)}
+    assert results["records"].ok
+    assert not results["future"].ok
+    assert not results["broken"].ok
+    assert results["records"].value({"safe": True}) == '{"safe": true}'
+```
+
+Nest fixtures with different distribution names and pass both directories to
+`ExtensionDiscovery(paths=(first, second))` to test collisions and exact
+`dist:name` allowlists. The fixture rejects metadata/header/config injection;
+malformed entry-point targets can still be supplied deliberately to exercise
+discovery's failure handling. Tests must keep extension side effects in
+consumer-owned temporary resources: this is a metadata fixture, not a sandbox.
+
+The [nested Click reference package](../examples/nested_click_app/) publishes a
+real plugin entry point and tests discovery/loading with this public fixture.
+Its callback remains consumer-defined. SDK version and capability markers are
+read from the literal comma-delimited metadata so supported Python versions
+cannot lose hyphenated markers through their stdlib extras tokenizer.
+
+| SDK compatibility dimension | Configured validation |
+| --- | --- |
+| Python 3.10–3.14 / Linux, macOS, Windows | Runtime suite, including actual distribution metadata and testkit regressions |
+| Click 8.1–8.5 / Python 3.10 and 3.14 | Core dependency suite, including extension isolation and unsupported-version rejection |
+| Typer 0.25.1, 0.26.0, 0.27.1 and 0.27.2 / Python 3.10–3.14 | Adapter/consumer suite plus actual extension metadata and testkit regressions |
+| Typer/Click boundary pairs / Python 3.10 and 3.14 | Same extension checks alongside adapter/consumer tests |
+| Installed reference extension / Python 3.13 | Independently installed nested Click reference package and public-testkit tests |
+
+These rows describe the maintained CI matrix, not an independent-adopter claim
+or a blanket compatibility promise for arbitrary third-party code. Consult the
+actual run for the selected release source; skipped or failed jobs are not
+passing evidence.

@@ -27,3 +27,18 @@ def test_plugin_command_is_safe_when_metadata_is_available() -> None:
             home=Path(directory),
         )
     assert result.exit_code == 0, result.output
+
+
+def test_public_sdk_fixture_loads_real_reference_plugin() -> None:
+    from importlib.metadata import EntryPoint
+
+    entry = EntryPoint(
+        name="sample",
+        value="nested_click_app.plugin:install [base-cli-api-v1, base-cli-cap-metadata]",
+        group=base_cli.PLUGIN_ENTRY_POINT_GROUP,
+    )
+    with base_cli.testing.extension_distribution([entry], name="reference-extension") as directory:
+        discovery = base_cli.ExtensionDiscovery(paths=(directory,))
+        assert discovery.list_plugins()[0].capabilities == ("metadata",)
+        # This consumer deliberately owns a no-argument callback contract.
+        assert discovery.load(base_cli.PLUGIN_ENTRY_POINT_GROUP, "sample")() == {"name": "sample", "status": "loaded"}
