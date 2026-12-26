@@ -40,4 +40,4 @@ def test_core_sample_does_not_load_installed_optional_integrations() -> None:
     report = json.loads(completed.stdout)
     assert report["optional_imports"] == {"rich": False, "telemetry": False}
     assert len(report["warm_invocation_ms"]) == 3
-    assert report["cold_first_use_ms"] > 0
+    assert report["cold_first_use_ms"] >= report["cold_import_ms"] > 0

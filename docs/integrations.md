@@ -147,8 +147,8 @@ python scripts/benchmark_integrations.py --iterations 31 --output integration-ov
 ```
 
 The report retains each sample, source revision/dirty state, Python/platform,
-package versions and median/p95/maximum. Each case uses fresh processes for cold
-first use, then repeated complete framework invocations for warm cost. All cases
+package versions and median/p95/maximum. Each case uses fresh processes for a separate cold-import boundary, complete
+cold first use, then repeated framework invocations for warm cost. All cases
 render one identical record; Rich uses an interactive in-memory terminal, and
 telemetry uses the OpenTelemetry API's default no-op provider with no SDK,
 exporter or network. The core case runs with extras installed but disabled and
@@ -156,27 +156,9 @@ rejects eager optional imports. Optional cases fail rather than reporting a
 silent fallback as measured integration work.
 
 Compare the `rich` and `telemetry` distributions with `core` on the same host;
-the cold boundary includes imports, setup and the first invocation, so it is not
-an isolated library-import microbenchmark. Exporter/network costs and arbitrary
+`cold_import_ms` measures the common framework import plus the selected
+`rich.console` or `opentelemetry.trace` module import. `cold_first_use_ms` also
+includes setup and the first invocation. Exporter/network costs and arbitrary
 application workloads are outside these measurements. This is evidence, not a
 new performance gate or a portable latency promise; the existing release
 benchmark thresholds and platform contracts remain authoritative.
-
-### Recorded reference measurement
-
-On 2026-12-26, clean source `c3b67ce094232be4400fc53a8ee7af16c9422dd5`
-was measured on macOS ARM64 / CPython 3.13.16 with the checked-in lock:
-base-cli 0.5.1, Click 8.5.0, Rich 14.3.4 and OpenTelemetry API 1.45.1.
-Each case used 31 fresh processes and 31 warm invocations per process.
-
-| Case | Cold first-use median / p95 (ms) | Warm invocation median / p95 (ms) |
-| --- | --- | --- |
-| core | 45.982 / 47.047 | 0.345 / 0.487 |
-| rich | 61.165 / 64.550 | 0.591 / 0.778 |
-| telemetry | 52.967 / 56.685 | 0.376 / 0.630 |
-
-These are observed local costs for the scenarios above, including the common
-framework invocation harness. They are not a v0.6.0 accepted-candidate result,
-an exporter/network benchmark or a cross-platform performance guarantee. The
-report preserves full distributions and context; rerun the command on the
-actual deployment host to evaluate a consumer's latency requirements.

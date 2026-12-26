@@ -27,6 +27,12 @@ def sample(case: str, iterations: int) -> dict[str, Any]:
 
     import base_cli
 
+    if case == "rich":
+        __import__("rich.console")
+    elif case == "telemetry":
+        __import__("opentelemetry.trace")
+    cold_import = (time.perf_counter_ns() - started) / 1_000_000
+
     class TerminalBuffer(io.StringIO):
         def isatty(self) -> bool:
             return True
@@ -73,7 +79,12 @@ def sample(case: str, iterations: int) -> dict[str, Any]:
             started = time.perf_counter_ns()
             invoke()
             warm.append((time.perf_counter_ns() - started) / 1_000_000)
-    return {"cold_first_use_ms": cold, "warm_invocation_ms": warm, "optional_imports": loaded}
+    return {
+        "cold_import_ms": cold_import,
+        "cold_first_use_ms": cold,
+        "warm_invocation_ms": warm,
+        "optional_imports": loaded,
+    }
 
 
 def summary(values: list[float]) -> dict[str, float]:
@@ -104,9 +115,11 @@ def measure(iterations: int) -> dict[str, Any]:
                 check=True,
             )
             samples.append(json.loads(completed.stdout))
+        cold_import = [row["cold_import_ms"] for row in samples]
         cold = [row["cold_first_use_ms"] for row in samples]
         warm = [value for row in samples for value in row["warm_invocation_ms"]]
         cases[case] = {
+            "cold_import_ms": summary(cold_import),
             "cold_first_use_ms": summary(cold),
             "warm_invocation_ms": summary(warm),
             "samples": samples,
