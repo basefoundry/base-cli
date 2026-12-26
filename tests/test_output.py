@@ -118,6 +118,31 @@ class OutputTest(unittest.TestCase):
                 render_records(records, requested_format=requested_format, columns=COLUMNS, stream=stream)
                 self.assertEqual(stream.getvalue(), expected)
 
+    def test_delimited_formula_guard_covers_ansi_prefixes_after_sanitizing(self) -> None:
+        presentations = (
+            ("\x1b[31m", "\x1b[0m"),
+            ("\x1b]0;title\x07", ""),
+            ("\x1b]0;title\x1b\\", ""),
+        )
+        values = ("=1+1", "+1", "-10", "@user", "雪", "ordinary,value")
+        for requested_format, delimiter in (("csv", ","), ("tsv", "\t")):
+            for prefix, suffix in presentations:
+                for formula_guard in (True, False):
+                    with self.subTest(format=requested_format, prefix=prefix, guard=formula_guard):
+                        stream = io.StringIO()
+                        render_records(
+                            ({"name": f"{prefix}{value}{suffix}"} for value in values),
+                            requested_format=requested_format,
+                            columns=(("NAME", "name"),),
+                            stream=stream,
+                            formula_guard=formula_guard,
+                        )
+                        rows = list(csv.reader(io.StringIO(stream.getvalue()), delimiter=delimiter))
+                        expected = [
+                            [f"'{value}" if formula_guard and value[:1] in "=+-@" else value] for value in values
+                        ]
+                        self.assertEqual(rows, expected)
+
     def test_delimited_formula_guard_can_be_disabled_explicitly(self) -> None:
         stream = io.StringIO()
 
