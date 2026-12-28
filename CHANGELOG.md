@@ -40,6 +40,10 @@ and versions are tracked in the repo-root `VERSION` file.
 
 ### Fixed
 
+- Verify complete draft release inventory, bytes and source through numeric
+  GitHub IDs before publication, then require immutable public readback;
+  leave incomplete drafts and identical published releases untouched (#537).
+
 - Keep positive-integer conversion-limit errors specific to the supplied
   option instead of exposing interpreter-wide limit advice (#521).
 

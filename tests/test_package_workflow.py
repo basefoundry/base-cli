@@ -97,7 +97,9 @@ def test_package_workflow_does_not_replace_published_release_assets() -> None:
     assert "Verify and create immutable GitHub Release" in workflow
     assert "verify_release_assets.py" in workflow
     assert "refusing to replace immutable release assets" in verifier
-    assert "gh release download" in workflow
+    publisher = (Path(__file__).resolve().parents[1] / "scripts/publish_github_release.py").read_text(encoding="utf-8")
+    assert "/releases/assets/" in publisher
+    assert "application/octet-stream" in publisher
     assert "gh attestation verify" in workflow
     assert '--source-digest "$SOURCE_COMMIT"' in workflow
     assert '--source-ref "$SOURCE_REF"' in workflow
@@ -109,9 +111,10 @@ def test_package_workflow_uses_explicit_release_notes() -> None:
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/package.yml").read_text(encoding="utf-8")
 
     assert "--generate-notes" not in workflow
+    publisher = (Path(__file__).resolve().parents[1] / "scripts/publish_github_release.py").read_text(encoding="utf-8")
     assert (
-        '--notes "Published distributions and release metadata for $tag. See CHANGELOG.md for the reviewed release notes."'
-        in workflow
+        "Published distributions and release metadata for {tag}. See CHANGELOG.md for the reviewed release notes."
+        in publisher
     )
 
 
