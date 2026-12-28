@@ -8,7 +8,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 try:
     from .release_metadata_helpers import sha256_file
@@ -56,8 +56,10 @@ def validate_release_assets(
     tag: str,
     source_commit: str,
     resolved_tag_commit: str,
+    phase: Literal["draft", "published"] = "published",
+    release_id: int | None = None,
 ) -> list[str]:
-    """Return violations between reviewed files and an existing immutable release."""
+    """Return violations for a draft-stage or published immutable release."""
 
     errors: list[str] = []
     expected = _files(expected_dir, "reviewed artifact", errors)
@@ -66,7 +68,7 @@ def validate_release_assets(
     required_names = {SBOM_NAME, CHECKSUMS_NAME, BOM_ROW_NAME}
     wheels = {name for name in expected if name.endswith(".whl")}
     sdists = {name for name in expected if name.endswith(".tar.gz")}
-    if len(wheels) != 1 or len(sdists) != 1 or not required_names.issubset(expected):
+    if len(wheels) != 1 or len(sdists) != 1 or set(expected) != wheels | sdists | required_names:
         errors.append("reviewed artifacts must contain one wheel, one sdist, SHA256SUMS, SBOM, and release BOM row")
 
     try:
@@ -86,8 +88,47 @@ def validate_release_assets(
     release = _read_json(release_json, "existing release metadata", errors)
     if release.get("tag_name") != tag:
         errors.append(f"existing release tag {release.get('tag_name')!r} does not match {tag!r}")
-    if release.get("draft") is not False or release.get("prerelease") is not False:
-        errors.append("an existing release must be published and non-prerelease")
+    if type(release.get("id")) is not int or release["id"] <= 0:
+        errors.append("release metadata must identify a positive integer release ID")
+    if release_id is not None and release.get("id") != release_id:
+        errors.append("release ID changed from the verified draft identity")
+    if release.get("prerelease") is not False:
+        errors.append("release must be non-prerelease")
+    if phase == "draft":
+        if release.get("draft") is not True or release.get("immutable") is not False:
+            errors.append("draft verification requires an unpublished, mutable draft")
+    elif release.get("draft") is not False or release.get("immutable") is not True:
+        errors.append("published verification requires a published immutable release")
+
+    asset_metadata = release.get("assets")
+    if not isinstance(asset_metadata, list):
+        errors.append("release metadata must include the complete asset inventory")
+    else:
+        observed_names: list[str] = []
+        observed_ids: list[int] = []
+        for asset in asset_metadata:
+            if not isinstance(asset, dict) or not isinstance(asset.get("name"), str):
+                errors.append("release asset metadata is malformed")
+                continue
+            name = asset["name"]
+            observed_names.append(name)
+            asset_id = asset.get("id")
+            if type(asset_id) is not int or asset_id <= 0:
+                errors.append(f"release asset {name} has no valid identity")
+            else:
+                observed_ids.append(asset_id)
+            if asset.get("state") != "uploaded":
+                errors.append(f"release asset {name} is not fully uploaded")
+            if name in expected:
+                if type(asset.get("size")) is not int or asset["size"] != expected[name].stat().st_size:
+                    errors.append(f"release asset {name} size does not match reviewed bytes")
+                api_digest = asset.get("digest")
+                if api_digest is not None and api_digest != "sha256:" + sha256_file(expected[name]):
+                    errors.append(f"release asset {name} API digest does not match reviewed bytes")
+        if len(observed_names) != len(set(observed_names)) or set(observed_names) != set(expected):
+            errors.append("release metadata asset inventory differs from reviewed files")
+        if len(observed_ids) != len(set(observed_ids)):
+            errors.append("release metadata contains duplicate asset identities")
 
     if SBOM_NAME in expected:
         sbom = _read_json(expected[SBOM_NAME], SBOM_NAME, errors)
@@ -157,6 +198,8 @@ def main() -> None:
     parser.add_argument("--tag", required=True)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--resolved-tag-commit", required=True)
+    parser.add_argument("--phase", choices=("draft", "published"), default="published")
+    parser.add_argument("--release-id", type=int)
     args = parser.parse_args()
     errors = validate_release_assets(
         args.expected_dir,
@@ -166,12 +209,14 @@ def main() -> None:
         tag=args.tag,
         source_commit=args.source_commit,
         resolved_tag_commit=args.resolved_tag_commit,
+        phase=args.phase,
+        release_id=args.release_id,
     )
     if errors:
         for error in errors:
             print(f"release asset verification failed: {error}", file=sys.stderr)
         raise SystemExit(1)
-    print(f"Verified existing release {args.tag}: all assets and source identities are unchanged.")
+    print(f"Verified {args.phase} release {args.tag}: all assets and source identities are unchanged.")
 
 
 if __name__ == "__main__":

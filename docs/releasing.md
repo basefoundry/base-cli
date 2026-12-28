@@ -90,14 +90,27 @@ verified, published tags and release assets are treated as immutable. Before
 creating a release, the workflow verifies that the tag still
 resolves to the reviewed commit, that the wheel and sdist have provenance and
 SBOM attestations for that tag and commit, and that the release metadata binds
-the same version, commit, and assets. If an existing GitHub Release is found,
-the workflow downloads its assets and permits an idempotent rerun only when the
-published release is non-draft, has the same tag identity, and every filename
-and byte matches the reviewed artifacts. It makes no changes to an identical
-release. Any changed, missing, extra, or renamed asset fails with expected and
-observed checksums; corrections require a new patch version rather than
-overwriting published bytes. A failed first upload that leaves a partial
-release must be reviewed and recovered with a new release version.
+the same version, commit, and assets. The workflow explicitly creates an unpublished draft, uploads the reviewed
+assets, downloads them by numeric asset ID and verifies their complete inventory,
+bytes and source before publishing by that verified release ID. Draft discovery
+uses the authenticated release-list API; the by-tag endpoint is not used to find
+unpublished drafts. Current remote tag identity, draft identity and asset
+identities are checked again immediately before publication. These separate
+requests do not claim atomic exclusion of other authorized writers.
+
+A complete identical draft can resume without changing its assets. A partial,
+changed, extra or renamed draft asset stops publication and remains untouched;
+the workflow does not repair, delete or clobber draft assets. Failed creation or
+upload commands stop before publication. The existing job's contents-write token
+is sufficient; this adds no publishing secret or repository-rule bypass.
+
+After publication, numeric-ID readback requires a non-draft, non-prerelease,
+**immutable** release with the same exact inventory, bytes and source. An already
+published identical immutable release is an untouched idempotent rerun. Mutable
+or inconsistent public metadata fails readback; a command error is never hidden
+by a later successful read. Changed public bytes require a new patch version,
+not an overwrite. A failed first upload that leaves a partial draft needs an
+explicit maintainer disposition; this workflow never silently completes it.
 
 ## Independent verification
 

@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Literal
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.verify_release_assets import validate_release_assets
@@ -57,7 +58,25 @@ class ReleaseAssetVerificationTests(unittest.TestCase):
             (self.existing / path.name).write_bytes(path.read_bytes())
         self.release_json = self.root / "release.json"
         self.release_json.write_text(
-            json.dumps({"tag_name": TAG, "draft": False, "prerelease": False}),
+            json.dumps(
+                {
+                    "id": 42,
+                    "tag_name": TAG,
+                    "draft": False,
+                    "prerelease": False,
+                    "immutable": True,
+                    "assets": [
+                        {
+                            "id": index + 100,
+                            "name": path.name,
+                            "state": "uploaded",
+                            "size": path.stat().st_size,
+                            "digest": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
+                        }
+                        for index, path in enumerate(sorted(self.expected.iterdir()))
+                    ],
+                }
+            ),
             encoding="utf-8",
         )
         self.version_file = self.root / "VERSION"
@@ -66,7 +85,14 @@ class ReleaseAssetVerificationTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temp.cleanup()
 
-    def validate(self, *, tag: str = TAG, tag_commit: str = COMMIT) -> list[str]:
+    def validate(
+        self,
+        *,
+        tag: str = TAG,
+        tag_commit: str = COMMIT,
+        phase: Literal["draft", "published"] = "published",
+        release_id: int | None = None,
+    ) -> list[str]:
         return validate_release_assets(
             self.expected,
             self.existing,
@@ -75,10 +101,44 @@ class ReleaseAssetVerificationTests(unittest.TestCase):
             tag=tag,
             source_commit=COMMIT,
             resolved_tag_commit=tag_commit,
+            phase=phase,
+            release_id=release_id,
         )
 
     def test_accepts_identical_published_release_without_mutation(self) -> None:
         self.assertEqual(self.validate(), [])
+
+    def test_draft_verification_must_be_explicit(self) -> None:
+        metadata = json.loads(self.release_json.read_text())
+        metadata.update(draft=True, immutable=False)
+        self.release_json.write_text(json.dumps(metadata))
+        self.assertTrue(any("published immutable" in error for error in self.validate()))
+        self.assertEqual(self.validate(phase="draft"), [])
+
+    def test_public_readback_requires_immutable_metadata(self) -> None:
+        original = json.loads(self.release_json.read_text())
+        for value in (False, None):
+            with self.subTest(immutable=value):
+                metadata = dict(original, immutable=value)
+                self.release_json.write_text(json.dumps(metadata))
+                self.assertTrue(any("published immutable" in error for error in self.validate()))
+
+    def test_verification_binds_release_id(self) -> None:
+        self.assertEqual(self.validate(release_id=42), [])
+        self.assertTrue(any("release ID changed" in error for error in self.validate(release_id=43)))
+
+    def test_api_inventory_state_size_and_identity_are_verified(self) -> None:
+        original = self.release_json.read_text()
+        for field, value in (("state", "starter"), ("size", True), ("id", True), ("digest", "sha256:" + "0" * 64)):
+            with self.subTest(field=field):
+                metadata = json.loads(original)
+                metadata["assets"][0][field] = value
+                self.release_json.write_text(json.dumps(metadata))
+                self.assertTrue(self.validate())
+        metadata = json.loads(original)
+        metadata["assets"].append(metadata["assets"][0])
+        self.release_json.write_text(json.dumps(metadata))
+        self.assertTrue(any("inventory" in error for error in self.validate()))
 
     def test_rejects_changed_asset_bytes_with_expected_and_observed_checksums(self) -> None:
         (self.existing / "base_cli-1.2.3.tar.gz").write_bytes(b"changed archive")
