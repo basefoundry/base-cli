@@ -19,10 +19,11 @@ All artifacts use JSON Schema draft 2020-12 and carry a stable `$id` under the
 additive change can remain in v1, while a change to required fields or field
 meaning requires a new version and migration note.
 
-The command-protocol artifact describes the decoded representation of a
-`COMMAND_PROTOCOL_V1` frame. The wire framing itself remains line-oriented and
-is validated by the protocol codec documented in
-[`json-contracts.md`](json-contracts.md).
+The command-protocol artifact describes the decoded envelope and record
+containers of the frozen `COMMAND_PROTOCOL_V1` format. The codec and the
+consumer-registered schema validate wire framing, exact fields, string/boolean
+types and nullability. The artifact does not replace that boundary. Use
+[NDJSON for richer or streaming records](command-protocol.md).
 
 Consumers can load a packaged schema without importing base-cli:
 

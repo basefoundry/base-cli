@@ -7,7 +7,6 @@ and versions are tracked in the repo-root `VERSION` file.
 
 ## [Unreleased]
 
-
 ### Planned
 
 - Continue compatibility hardening and adoption work for the next release.
@@ -16,6 +15,9 @@ and versions are tracked in the repo-root `VERSION` file.
 
 - Document the existing Rich/OpenTelemetry integration boundary and add a
   reproducible opt-in overhead profile without changing performance budgets (#250).
+
+- Freeze the existing command-protocol format and document NDJSON as the
+  path for richer or streaming records (#396).
 
 - Add a maintained, copyable five-minute starter template with explicit safe
   customization points and installed-consumer validation (#244).
@@ -35,6 +37,25 @@ and versions are tracked in the repo-root `VERSION` file.
   metadata spelling and precompute the approved distribution set.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
+
+- Refresh pinned validation, artifact, documentation and paired CodeQL actions
+  for the stabilization release (#527).
+
+### Fixed
+
+- Keep positive-integer conversion-limit errors specific to the supplied
+  option instead of exposing interpreter-wide limit advice (#521).
+
+- Invalidate previous full-validation success before a new run, and record
+  current invocation/source identity plus failure or partial outcomes (#501).
+
+- Protect formula-leading CSV/TSV cells after removing ANSI presentation while
+  preserving raw tab/carriage-return protection and the explicit opt-out (#500).
+
+### Security
+
+- Refresh validation and release locks to patched docutils, filelock, and
+  OpenTelemetry API versions (#529).
 
 ## [0.5.1] - 2026-10-10
 

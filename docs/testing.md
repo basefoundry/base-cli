@@ -55,9 +55,27 @@ security suites. `./tests/full_validate.sh` remains the one-command local
 aggregate of all source gates.
 
 The full gate writes a machine-readable result to
-`$BASE_CLI_VALIDATION_RESULT` (or `/tmp/base-cli-validation-result.json`). If
-Node.js is unavailable, the result is marked `partial`, the gate exits with
-status `2`, and it cannot be reported as an authoritative pass.
+`$BASE_CLI_VALIDATION_RESULT` (or `/tmp/base-cli-validation-result.json`). It
+prints a fresh invocation ID and invalidates the previous result as `incomplete`
+before running any gate. Completed results are replaced atomically and include
+`schema_version: 1`, `invocation_id`, `source_revision`, `source_dirty`,
+`exit_code`, `status`, and `skipped`. An unavailable Git identity is reported as
+`unknown`, with `source_dirty: null`, rather than a clean-source claim.
+
+Only `status: full` with exit code `0` for the matching invocation identifies a
+complete run. A failing gate records `failed` with the original exit code. If
+Node.js is unavailable, the result is `partial`, the gate exits with status `2`,
+and it cannot be reported as an authoritative pass. An interruption or failure
+to finalize the result can leave `incomplete`; result-write errors never convert
+a failed invocation into success. If the destination is unwritable, reject any
+old file rather than treating it as the current invocation's evidence. Source
+revision and dirty state describe the tested checkout; release evidence still
+requires the accepted exact source identity and the other release gates.
+
+Each full invocation exclusively owns its result path. Parallel runs must set
+different `BASE_CLI_VALIDATION_RESULT` paths; readers must match the invocation
+ID printed by the process, verify its exit status, and reject legacy or stale
+records. Individual `--gate` runs do not replace full-aggregate evidence.
 
 Examples and compatibility consumers use the fully parameterized context type
 when strict mypy checks a callback directly:
