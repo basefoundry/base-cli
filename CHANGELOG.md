@@ -35,6 +35,11 @@ and versions are tracked in the repo-root `VERSION` file.
 - Refresh pinned validation, artifact, documentation and paired CodeQL actions
   for the stabilization release (#527).
 
+### Fixed
+
+- Protect formula-leading CSV/TSV cells after removing ANSI presentation while
+  preserving raw tab/carriage-return protection and the explicit opt-out (#500).
+
 ### Security
 
 - Refresh validation and release locks to patched docutils, filelock, and
