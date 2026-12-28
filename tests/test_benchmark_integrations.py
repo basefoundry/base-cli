@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -33,6 +34,8 @@ def test_core_sample_does_not_load_installed_optional_integrations() -> None:
         [sys.executable, str(SCRIPT), "--sample-case", "core", "--iterations", "3"],
         capture_output=True,
         text=True,
+        # Match pytest's source tree even when CI also installs a wheel.
+        env={**os.environ, "PYTHONPATH": str(SCRIPT.parents[1] / "lib" / "python")},
         check=True,
     )
     import json
