@@ -35,7 +35,7 @@ Keep `base_cli.run_app(app)` as the process boundary and do not import
 framework-private modules. Add JSON, configuration, or optional integrations
 only when the product needs them, following the corresponding contract docs.
 
-The starter's `base-cli>=0.5.1,<1.0` requirement is a release-line guard for
+The starter's `base-cli>=0.6.0,<0.7.0` requirement is a release-line guard for
 the current pre-1.0 framework. It should be updated deliberately when the
 consumer adopts base-cli 1.0.
 

@@ -24,7 +24,7 @@ REQUIRED_SECTIONS = (
     "Operational troubleshooting",
 )
 SCRIPT_PATTERN = re.compile(r"^\s*base-[a-z0-9-]+\s*=\s*\"[a-zA-Z0-9_.]+:[a-zA-Z0-9_]+\"\s*$", re.MULTILINE)
-BASE_CLI_REQUIREMENT = "base-cli>=0.5.1,<1.0"
+BASE_CLI_REQUIREMENT = "base-cli>=0.6.0,<0.7.0"
 
 
 def fail(message: str) -> None:

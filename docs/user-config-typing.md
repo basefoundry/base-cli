@@ -74,7 +74,7 @@ be too broad to provide useful editor support or would force unrelated
 consumers to implement framework-owned members. Structural typing is useful in
 the consumer accessor, but not as a required base-cli schema.
 
-## Future `0.5.0` option
+## Future generic extension
 
 If several independent consumers demonstrate that the accessor pattern is
 insufficient, a major compatibility boundary may introduce:

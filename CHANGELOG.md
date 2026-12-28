@@ -11,38 +11,35 @@ and versions are tracked in the repo-root `VERSION` file.
 
 - Continue compatibility hardening and adoption work for the next release.
 
+## [0.6.0] - 2026-12-28
+
 ### Added
 
 - Add a public standard-library extension metadata testkit with installed
   reference-plugin and compatibility-matrix coverage (#243).
+- Add `Context.set_result(mapping)` for strictly validated, snapshotted JSON
+  results emitted with redaction as `details.result`; captured text remains
+  available separately as `details.stdout` (#491).
+- Add explicit `Context.child_environment()` run/parent correlation and optional
+  trace propagation for child processes, with validated inherited identity and
+  an opt-out rather than automatic subprocess interception (#492).
+- Add a maintained, copyable five-minute starter template with explicit safe
+  customization points and installed-consumer validation (#244).
 
 ### Changed
 
 - Document the existing Rich/OpenTelemetry integration boundary and add a
   reproducible opt-in overhead profile without changing performance budgets (#250).
-
-- Freeze the existing command-protocol format and document NDJSON as the
-  path for richer or streaming records (#396).
-
-- Add a maintained, copyable five-minute starter template with explicit safe
-  customization points and installed-consumer validation (#244).
-
-- Include `uv.lock` freshness in the authoritative local validation aggregate (#424).
-- Document maintainer, independent review, release continuity, and reviewer
-  onboarding responsibilities for the 1.0 release gate (#252).
-- State the explicit 0.3.x security-support row and make the v1.0 schedule
-  evidence-driven rather than asserting an untracked ship date.
-- Add CodeQL analysis, Dependabot update policy, and repository security-control
-  documentation for the 1.0 release gate (#280).
-- Configure Dependabot for the repository's checked-in uv lockfile instead of
-  the pip ecosystem so automated updates preserve the lockfile validation gate.
-- Clarify that extension capabilities are informational metadata, and require
-  fully qualified or distribution-prefixed extension allowlist entries (#397).
-- Match distribution-prefixed extension allowlists against the exact installed
-  metadata spelling and precompute the approved distribution set.
-- Classify the compatibility facade in a reviewed API manifest and add the
-  smaller `base_cli.core` starting surface for new applications (#242).
-
+- Classify the compatibility facade in an API manifest and add the smaller
+  `base_cli.core` starting surface for new applications (#242).
+- Freeze the existing command protocol and document NDJSON for richer or
+  streaming records, preserving existing codecs and wire behavior (#396).
+- Document existing maintainer, release-continuity and reviewer-onboarding
+  responsibilities; remaining maintainer-capacity acceptance stays separate (#252).
+- Retain an evidence-driven 1.0 schedule and align security support with the
+  latest 0.6.x minor line under the existing support policy.
+- Configure Dependabot for the checked-in uv lockfile and recognize trusted
+  Dependabot branches in issue policy (#493).
 - Refresh pinned validation, artifact, documentation and paired CodeQL actions
   for the stabilization release (#527).
 
@@ -50,24 +47,28 @@ and versions are tracked in the repo-root `VERSION` file.
 
 - Preserve real entry-point SDK version and capability markers when Python
   metadata tokenizers split hyphenated extra names (#243).
-
 - Verify complete draft release inventory, bytes and source through numeric
   GitHub IDs before publication, then require immutable public readback;
   leave incomplete drafts and identical published releases untouched (#537).
-
-- Keep positive-integer conversion-limit errors specific to the supplied
-  option instead of exposing interpreter-wide limit advice (#521).
-
-- Invalidate previous full-validation success before a new run, and record
-  current invocation/source identity plus failure or partial outcomes (#501).
-
 - Protect formula-leading CSV/TSV cells after removing ANSI presentation while
   preserving raw tab/carriage-return protection and the explicit opt-out (#500).
+- Invalidate previous full-validation success before a new run, and record
+  current invocation/source identity plus failure or partial outcomes (#501).
+- Keep positive-integer conversion-limit errors specific to the supplied option
+  instead of exposing interpreter-wide limit advice (#521).
 
 ### Security
 
-- Refresh validation and release locks to patched docutils, filelock, and
-  OpenTelemetry API versions (#529).
+- Clarify informational extension capabilities and fully qualified or
+  distribution-prefixed allowlists; match exact installed metadata spelling
+  and precompute the approved distribution set (#397).
+- Add CodeQL, Dependabot and repository security-control documentation (#280).
+- Refresh validation and release locks to patched docutils, filelock and
+  OpenTelemetry API versions. Run pip-audit on Python 3.11 and newer while
+  retaining Python 3.10 runtime support (#529).
+- Harden package/source validation, verify downloaded PyPI artifact bytes and
+  require verified artifact attestations before release completion (#495, #496,
+  #497); pin the publisher action and route release-path ownership (#498, #499).
 
 ## [0.5.1] - 2026-10-10
 
@@ -464,7 +465,8 @@ the API stability policy and migration guide before upgrading from `0.3.x`.
 - Pinned the build backend to metadata compatible with the bundled publication
   action and made license-file validation portable across setuptools versions.
 
-[Unreleased]: https://github.com/basefoundry/base-cli/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/basefoundry/base-cli/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/basefoundry/base-cli/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/basefoundry/base-cli/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/basefoundry/base-cli/compare/v0.4.3...v0.5.0
 [0.4.3]: https://github.com/basefoundry/base-cli/compare/v0.4.2...v0.4.3

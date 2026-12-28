@@ -7,10 +7,10 @@
 
 | Version | License | Install | Release notes |
 | --- | --- | --- | --- |
-| `0.5.1` | [Apache-2.0](LICENSE) | `python -m pip install base-cli` | [v0.5.1](https://github.com/basefoundry/base-cli/releases/tag/v0.5.1) |
+| `0.6.0` | [Apache-2.0](LICENSE) | `python -m pip install base-cli` | [v0.6.0](https://github.com/basefoundry/base-cli/releases/tag/v0.6.0) |
 
-The 0.5.1 release is bound to the immutable `v0.5.1` tag; PyPI remains the authority for available versions.
-The adopter documentation uses `~=0.5.0` for the supported minor-release line.
+This source tree targets `v0.6.0`; PyPI remains the authority for available versions.
+The adopter documentation uses `~=0.6.0` for the supported minor-release line.
 
 `base-cli` is the production lifecycle layer for Click and Typer Python CLIs.
 It standardizes context, logging, configuration, cleanup, and machine-readable
@@ -72,8 +72,9 @@ options are documented below.
 
 For a complete maintained example, see the independent
 [`base-cli-demo`](https://github.com/basefoundry/base-cli-demo) reference
-consumer. It is versioned separately (`0.2.0`) and currently tests the released
-`base-cli>=0.5.0,<0.6` line.
+consumer. It is versioned separately; select a released consumer using its
+own declared framework compatibility window. The 0.6.0 preparation uses exact
+artifact and consumer-source checks before accepting the release.
 
 Release builds, TestPyPI rehearsals, and protected PyPI publication are
 documented in [`docs/releasing.md`](https://basefoundry.github.io/base-cli/releasing/). The package exposes
