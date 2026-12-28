@@ -32,10 +32,21 @@ and versions are tracked in the repo-root `VERSION` file.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
 
+- Refresh pinned validation, artifact, documentation and paired CodeQL actions
+  for the stabilization release (#527).
+
 ### Fixed
 
 - Invalidate previous full-validation success before a new run, and record
   current invocation/source identity plus failure or partial outcomes (#501).
+
+- Protect formula-leading CSV/TSV cells after removing ANSI presentation while
+  preserving raw tab/carriage-return protection and the explicit opt-out (#500).
+
+### Security
+
+- Refresh validation and release locks to patched docutils, filelock, and
+  OpenTelemetry API versions (#529).
 
 ## [0.5.1] - 2026-10-10
 
