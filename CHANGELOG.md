@@ -37,6 +37,9 @@ and versions are tracked in the repo-root `VERSION` file.
 
 ### Fixed
 
+- Keep positive-integer conversion-limit errors specific to the supplied
+  option instead of exposing interpreter-wide limit advice (#521).
+
 - Invalidate previous full-validation success before a new run, and record
   current invocation/source identity plus failure or partial outcomes (#501).
 
