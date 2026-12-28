@@ -16,7 +16,7 @@ dependencies = [
 base-nested = "nested_click_app.cli:main"
 
 [project.entry-points."base_cli.plugins"]
-sample = "nested_click_app.plugin:install"
+sample = "nested_click_app.plugin:install [base-cli-api-v1, base-cli-cap-metadata]"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

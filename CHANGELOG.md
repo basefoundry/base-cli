@@ -11,6 +11,11 @@ and versions are tracked in the repo-root `VERSION` file.
 
 - Continue compatibility hardening and adoption work for the next release.
 
+### Added
+
+- Add a public standard-library extension metadata testkit with installed
+  reference-plugin and compatibility-matrix coverage (#243).
+
 ### Changed
 
 - Freeze the existing command-protocol format and document NDJSON as the
@@ -39,6 +44,9 @@ and versions are tracked in the repo-root `VERSION` file.
   for the stabilization release (#527).
 
 ### Fixed
+
+- Preserve real entry-point SDK version and capability markers when Python
+  metadata tokenizers split hyphenated extra names (#243).
 
 - Verify complete draft release inventory, bytes and source through numeric
   GitHub IDs before publication, then require immutable public readback;

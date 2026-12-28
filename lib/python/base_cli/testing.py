@@ -1,8 +1,14 @@
 from __future__ import annotations
 
+import configparser
 import inspect
 import os
+import re
 import sys
+import tempfile
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
+from importlib.metadata import EntryPoint
 from pathlib import Path
 from threading import RLock
 from typing import TYPE_CHECKING, Any, cast
@@ -13,7 +19,57 @@ if TYPE_CHECKING:
     from click.testing import Result
 
 
-__all__ = ["invoke"]
+__all__ = ["extension_distribution", "invoke"]
+
+
+class _ExtensionMetadataParser(configparser.ConfigParser):
+    def optionxform(self, optionstr: str) -> str:
+        return optionstr
+
+
+@contextmanager
+def extension_distribution(
+    entry_points: Iterable[EntryPoint],
+    *,
+    name: str = "test-extension",
+    version: str = "0.0.0",
+) -> Iterator[Path]:
+    """Yield isolated, real distribution metadata for an extension test.
+
+    Pass the yielded path to ``ExtensionDiscovery(paths=(directory,))``. Targets
+    refer to importable consumer-owned fixtures; this helper installs no package,
+    imports no extension and changes neither sys.path nor global discovery.
+    Callable invocation and assertions remain owned by the consumer. Only the
+    standard library is required, so unittest and pytest consumers can both use it.
+    """
+
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
+        raise ValueError("Fixture distribution name must be a safe metadata name")
+    if not version.strip() or "\r" in version or "\n" in version:
+        raise ValueError("Fixture version must be a single nonempty metadata value")
+    config = _ExtensionMetadataParser(interpolation=None)
+    for entry in entry_points:
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", entry.group):
+            raise ValueError("Fixture entry-point group must be a safe section name")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", entry.name):
+            raise ValueError("Fixture entry-point name must be a safe option name")
+        if not entry.value.strip() or "\r" in entry.value or "\n" in entry.value:
+            raise ValueError("Fixture entry-point target must be a single nonempty value")
+        if not config.has_section(entry.group):
+            config.add_section(entry.group)
+        if config.has_option(entry.group, entry.name):
+            raise ValueError("Duplicate fixture entry points need separate distributions")
+        config.set(entry.group, entry.name, entry.value)
+    with tempfile.TemporaryDirectory(prefix="base-cli-extension-fixture-") as temporary:
+        directory = Path(temporary)
+        metadata = directory / "fixture.dist-info"
+        metadata.mkdir()
+        (metadata / "METADATA").write_text(
+            f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n", encoding="utf-8"
+        )
+        with (metadata / "entry_points.txt").open("w", encoding="utf-8") as stream:
+            config.write(stream)
+        yield directory
 
 
 _INVOKE_CWD_LOCK = RLock()
