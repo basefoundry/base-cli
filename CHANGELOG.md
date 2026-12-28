@@ -11,6 +11,11 @@ and versions are tracked in the repo-root `VERSION` file.
 
 - Continue compatibility hardening and adoption work for the next release.
 
+### Added
+
+- Add a public standard-library extension metadata testkit with installed
+  reference-plugin and compatibility-matrix coverage (#243).
+
 ### Changed
 
 - Document the existing Rich/OpenTelemetry integration boundary and add a
@@ -42,6 +47,13 @@ and versions are tracked in the repo-root `VERSION` file.
   for the stabilization release (#527).
 
 ### Fixed
+
+- Preserve real entry-point SDK version and capability markers when Python
+  metadata tokenizers split hyphenated extra names (#243).
+
+- Verify complete draft release inventory, bytes and source through numeric
+  GitHub IDs before publication, then require immutable public readback;
+  leave incomplete drafts and identical published releases untouched (#537).
 
 - Keep positive-integer conversion-limit errors specific to the supplied
   option instead of exposing interpreter-wide limit advice (#521).

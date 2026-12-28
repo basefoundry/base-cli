@@ -170,7 +170,7 @@ class PublicApiTests(unittest.TestCase):
         )
         self.assertEqual(set(deprecations.__all__), {"BaseCliDeprecationWarning", "deprecated"})
         self.assertEqual(experimental.__all__, [])
-        self.assertEqual(base_cli.testing.__all__, ["invoke"])
+        self.assertEqual(base_cli.testing.__all__, ["extension_distribution", "invoke"])
 
     def test_entry_points_have_docstrings(self) -> None:
         self.assertTrue(base_cli.App.__doc__)

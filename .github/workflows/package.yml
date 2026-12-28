@@ -15,6 +15,7 @@ on:
       - "scripts/generate_release_metadata.py"
       - "scripts/validate_release_metadata.py"
       - "scripts/verify_release_assets.py"
+      - "scripts/publish_github_release.py"
       - "scripts/validate_changelog.py"
       - "scripts/validate_release_ref.py"
       - "scripts/validate_release_docs.py"
@@ -29,6 +30,7 @@ on:
       - "tests/test_validate_release_docs.py"
       - "tests/test_verify_pypi_metadata.py"
       - "tests/test_verify_release_assets.py"
+      - "tests/test_release_publication.py"
       - "tests/test_validate_release_provenance.py"
       - "requirements/release.in"
       - "requirements/release.txt"
@@ -513,12 +515,14 @@ jobs:
           set -euo pipefail
           tag="$RELEASE_TAG"
           source_commit="$SOURCE_COMMIT"
-          assets=(dist/*.whl dist/*.tar.gz dist/SHA256SUMS dist/SBOM.spdx.json dist/RELEASE-BOM-ROW.json)
-          tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)"
-          if [[ "$tag_commit" != "$source_commit" ]]; then
-            echo "Release tag $tag resolves to $tag_commit, not reviewed commit $source_commit." >&2
-            exit 1
-          fi
+          verify_tag_identity() {
+            tag_commit="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)"
+            if [[ "$tag_commit" != "$source_commit" ]]; then
+              echo "Release tag $tag resolves to $tag_commit, not reviewed commit $source_commit." >&2
+              exit 1
+            fi
+          }
+          verify_tag_identity
 
           python scripts/validate_release_metadata.py dist
           for asset in dist/*.whl dist/*.tar.gz; do
@@ -535,81 +539,8 @@ jobs:
               --predicate-type "https://spdx.dev/Document"
           done
 
-          release_tmp="$(mktemp -d "$RUNNER_TEMP/base-cli-release.XXXXXX")"
-          trap 'rm -rf "$release_tmp"' EXIT
-          release_json="$release_tmp/release.json"
-          release_error="$release_tmp/release-error.txt"
-          release_response="$release_tmp/release-response.txt"
-
-          read_release_metadata() {
-            local retry_404="${1:-false}"
-            local attempt=1
-            local status_line
-            while :; do
-              if gh api --include "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
-                >"$release_response" 2>"$release_error"; then
-                awk 'BEGIN { body = 0 } { sub(/\r$/, ""); if (body) print; else if ($0 == "") body = 1 }' \
-                  "$release_response" >"$release_json"
-                return 0
-              fi
-              status_line="$(sed -n '1s/\r$//p' "$release_response")"
-              if [[ "$status_line" =~ ^HTTP/[0-9.]+[[:space:]]404[[:space:]] ]]; then
-                if [[ "$retry_404" != true || "$attempt" -ge 5 ]]; then
-                  return 1
-                fi
-                sleep $((attempt * 2))
-                attempt=$((attempt + 1))
-                continue
-              fi
-              cat "$release_error" >&2
-              return 2
-            done
-          }
-
-          verify_existing_release() {
-            local existing_assets="$release_tmp/existing-assets"
-            mkdir -p "$existing_assets"
-            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$existing_assets"
-            python scripts/verify_release_assets.py \
-              --expected-dir dist \
-              --existing-dir "$existing_assets" \
-              --release-json "$release_json" \
-              --version-file VERSION \
-              --tag "$tag" \
-              --source-commit "$source_commit" \
-              --resolved-tag-commit "$tag_commit"
-          }
-
-          if read_release_metadata; then
-            verify_existing_release
-            echo "Existing release $tag is byte-for-byte identical; leaving the immutable release unchanged."
-            exit 0
-          else
-            release_status=$?
-            if [[ "$release_status" -ne 1 ]]; then
-              exit "$release_status"
-            fi
-          fi
-
-          create_status=0
-          gh release create "$tag" "${assets[@]}" \
+          python scripts/publish_github_release.py \
             --repo "$GITHUB_REPOSITORY" \
-            --title "$tag" \
-            --notes "Published distributions and release metadata for $tag. See CHANGELOG.md for the reviewed release notes." \
-            || create_status=$?
-
-          if read_release_metadata true; then
-            verify_existing_release
-            if [[ "$create_status" -ne 0 ]]; then
-              echo "gh release create failed with status $create_status; refusing to hide the publication error." >&2
-              exit "$create_status"
-            fi
-            echo "Verified immutable release $tag after publication."
-          else
-            release_status=$?
-            if [[ "$create_status" -ne 0 ]]; then
-              exit "$create_status"
-            fi
-            echo "Release $tag was created but could not be read back (HTTP 404)." >&2
-            exit "$release_status"
-          fi
+            --artifacts-dir dist \
+            --tag "$tag" \
+            --source-commit "$source_commit"
