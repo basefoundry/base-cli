@@ -13,6 +13,9 @@ and versions are tracked in the repo-root `VERSION` file.
 
 ### Changed
 
+- Freeze the existing command-protocol format and document NDJSON as the
+  path for richer or streaming records (#396).
+
 - Add a maintained, copyable five-minute starter template with explicit safe
   customization points and installed-consumer validation (#244).
 

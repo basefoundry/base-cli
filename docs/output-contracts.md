@@ -8,6 +8,9 @@ When an output format or its optional dependency is invalid, `run_app()` reports
 an actionable usage error (exit code `2`); JSON mode uses the stable
 `output_format_error` envelope code.
 
+For the frozen `COMMAND_PROTOCOL_V1` format versus typed or streaming NDJSON
+records, see [command protocol and NDJSON](command-protocol.md).
+
 Delimited output is intentionally automation-friendly:
 
 - rows are streamed directly from the iterable, so CSV and TSV do not retain
