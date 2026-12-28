@@ -10,8 +10,8 @@ owns product configuration, commands, services, and release policy.
 Before the first production pilot, the adopter should be able to check every
 box below:
 
-- [ ] Pin a supported `base-cli` minor release (for example, `~=0.5.0` for the
-  0.5.0 release-preparation target; use it after publication and verification)
+- [ ] Pin a supported `base-cli` minor release (for example, `~=0.6.0` for the
+  0.6.x line after publication)
   and record Click, the optional YAML extra (when used), and any other
   integration versions in a lock file.
 - [ ] Run the adopter's command suite on CPython 3.10--3.14 on every platform

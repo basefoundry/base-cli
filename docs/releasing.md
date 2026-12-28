@@ -258,7 +258,14 @@ publish fails, inspect the workflow logs and rerun the same approved tag only
 after confirming that neither artifact nor metadata needs correction. A version
 that was published successfully must be incremented for the next release.
 
-## 0.5.0 preparation
+## 0.6.0 preparation
+
+Use the [0.6.0 checklist](release-0.6.0-checklist.md) and
+[0.5.x migration notes](migration-0.6.md). Keep prospective compatibility
+artifacts distinct from accepted main/tag artifacts and rebuild at the final
+accepted source. The checklist does not claim publication or begin bake.
+
+## Historical 0.5.0 preparation
 
 Use the [0.5.0 checklist](release-0.5.0-checklist.md) and
 [0.4.x migration notes](migration-0.5.md). The changelog validator permits the

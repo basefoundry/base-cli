@@ -47,8 +47,8 @@ python -m pip check
 for tests in compatibility/consumers/*/tests; do python -m pytest "$tests"; done
 ```
 
-The fixture metadata targets `base-cli>=0.5,<0.6`. Dependency-resolving
-installation therefore requires the 0.5 package to be available from the
+The fixture metadata targets `base-cli>=0.6.0,<0.7.0`. Dependency-resolving
+installation therefore requires the 0.6 package to be available from the
 configured index. The workflow instead installs the reviewed wheel first,
 installs each fixture with `--no-deps`, verifies the installed framework
 version, and then runs `pip check` so the compatibility result cannot silently
