@@ -18,6 +18,9 @@ and versions are tracked in the repo-root `VERSION` file.
 
 ### Changed
 
+- Document the existing Rich/OpenTelemetry integration boundary and add a
+  reproducible opt-in overhead profile without changing performance budgets (#250).
+
 - Freeze the existing command-protocol format and document NDJSON as the
   path for richer or streaming records (#396).
 
