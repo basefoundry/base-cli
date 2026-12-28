@@ -37,6 +37,9 @@ and versions are tracked in the repo-root `VERSION` file.
 
 ### Fixed
 
+- Invalidate previous full-validation success before a new run, and record
+  current invocation/source identity plus failure or partial outcomes (#501).
+
 - Protect formula-leading CSV/TSV cells after removing ANSI presentation while
   preserving raw tab/carriage-return protection and the explicit opt-out (#500).
 
