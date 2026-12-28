@@ -31,8 +31,9 @@ require Typer, Rich, or OpenTelemetry.
 
 The following machine-facing contracts are public and versioned:
 
-- command framing defaults to `COMMAND_PROTOCOL_V1`; record schemas are owned
-  and registered by the consumer;
+- `COMMAND_PROTOCOL_V1` remains supported as a frozen string/boolean format;
+  consumers own and register their record schemas. Use NDJSON for richer
+  records or streaming, as described in [command protocol and NDJSON](command-protocol.md);
 - JSON output, error, and log records use `schema_version: 1` and the schema
   identifiers documented in [`json-contracts.md`](json-contracts.md); and
 - the exported callable and type signatures exercised by the public API tests.

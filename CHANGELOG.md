@@ -18,6 +18,9 @@ and versions are tracked in the repo-root `VERSION` file.
 
 ### Changed
 
+- Freeze the existing command-protocol format and document NDJSON as the
+  path for richer or streaming records (#396).
+
 - Add a maintained, copyable five-minute starter template with explicit safe
   customization points and installed-consumer validation (#244).
 
@@ -37,10 +40,27 @@ and versions are tracked in the repo-root `VERSION` file.
 - Classify the compatibility facade in a reviewed API manifest and add the
   smaller `base_cli.core` starting surface for new applications (#242).
 
+- Refresh pinned validation, artifact, documentation and paired CodeQL actions
+  for the stabilization release (#527).
+
 ### Fixed
 
 - Preserve real entry-point SDK version and capability markers when Python
   metadata tokenizers split hyphenated extra names (#243).
+
+- Keep positive-integer conversion-limit errors specific to the supplied
+  option instead of exposing interpreter-wide limit advice (#521).
+
+- Invalidate previous full-validation success before a new run, and record
+  current invocation/source identity plus failure or partial outcomes (#501).
+
+- Protect formula-leading CSV/TSV cells after removing ANSI presentation while
+  preserving raw tab/carriage-return protection and the explicit opt-out (#500).
+
+### Security
+
+- Refresh validation and release locks to patched docutils, filelock, and
+  OpenTelemetry API versions (#529).
 
 ## [0.5.1] - 2026-10-10
 

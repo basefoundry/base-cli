@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 import stat
+import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -86,6 +87,45 @@ class HistoryAppendTests(unittest.TestCase):
 
 
 class PositiveIntegerTests(unittest.TestCase):
+    @staticmethod
+    def over_limit_decimal() -> str:
+        limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+        if not limit:
+            raise unittest.SkipTest("The interpreter decimal conversion safeguard is inactive")
+        return "9" * (limit + 1)
+
+    def test_parse_positive_int_names_option_when_conversion_exceeds_digit_limit(self) -> None:
+        value = self.over_limit_decimal()
+        for option in ("--lines", "--limit", "--retained-runs"):
+            with self.subTest(option=option):
+                with self.assertRaisesRegex(ValueError, f"Option '{option}' must be a positive integer"):
+                    history.parse_positive_int(option, value)
+
+    def test_conversion_limit_failure_is_a_controlled_command_usage_error(self) -> None:
+        import click
+        from click.testing import CliRunner
+
+        @click.command()
+        @click.option("--limit", default="1")
+        def command(limit: str) -> None:
+            try:
+                history.parse_positive_int("--limit", limit)
+            except ValueError as error:
+                raise click.BadParameter(str(error), param_hint="--limit") from None
+
+        result = CliRunner().invoke(command, ["--limit", self.over_limit_decimal()])
+
+        self.assertEqual(result.exit_code, 2)
+        self.assertIn("Option '--limit' must be a positive integer", result.output)
+        self.assertNotIn("sys.set_int_max_str_digits", result.output)
+        self.assertNotIn("Traceback", result.output)
+
+    def test_parse_positive_int_preserves_invalid_and_zero_diagnostics(self) -> None:
+        for value, message in (("", "a positive integer"), ("-1", "a positive integer"), ("0", "greater than zero")):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, f"Option '--limit' must be {message}"):
+                    history.parse_positive_int("--limit", value)
+
     def test_parse_positive_int_rejects_digit_like_non_decimal_characters(self) -> None:
         with self.assertRaisesRegex(ValueError, "Option '--limit' must be a positive integer"):
             history.parse_positive_int("--limit", "²")

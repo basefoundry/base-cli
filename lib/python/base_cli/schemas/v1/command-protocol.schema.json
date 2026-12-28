@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://basefoundry.github.io/base-cli/schemas/v1/command-protocol.schema.json",
   "title": "base-cli decoded command-protocol payload",
-  "description": "Schema for the decoded representation of COMMAND_PROTOCOL_V1 frames.",
+  "description": "Structural schema for the decoded, frozen COMMAND_PROTOCOL_V1 envelope. The consumer-registered schema validates string/boolean record fields and their nullability.",
   "type": "object",
   "additionalProperties": false,
   "required": ["protocol_header", "record_type", "record_count", "records"],
