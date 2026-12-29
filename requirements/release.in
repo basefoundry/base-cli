@@ -1,5 +1,5 @@
 build==1.6.1
 setuptools==84.1.0
 twine==7.0.0
-urllib3==2.8.0
+urllib3==2.8.1
 wheel==0.48.0
